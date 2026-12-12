@@ -1,5 +1,3 @@
-// Fill out your copyright notice in the Description page of Project Settings.
-
 #pragma once
 
 #include "HWCharacter.h"
@@ -12,6 +10,9 @@ DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnInteractionSignature);
 
 class UInputAction;
 class UInputMappingContext;
+class UStaticMeshComponent;
+class UPointLightComponent;
+class UMaterialInstanceDynamic;
 
 UCLASS()
 class HW_API ABaseCharacter : public AHWCharacter
@@ -34,6 +35,10 @@ protected:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Input")
 	TObjectPtr<UInputAction> InteractAction;
 
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Input")
+	TObjectPtr<UInputAction> TorchAction;
+
+void ToggleTorch();
 	void OnSprintStarted();
 	void OnSprintCompleted();
 	void OnInteract();
@@ -41,6 +46,35 @@ protected:
 public:	
 	UPROPERTY(BlueprintAssignable, Category = "Interaction")
 	FOnInteractionSignature OnInteraction;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Torch")
+	TObjectPtr<UStaticMeshComponent> TorchMesh;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Torch")
+	TObjectPtr<UStaticMeshComponent> TorchFlameMesh;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Torch")
+	TObjectPtr<UPointLightComponent> TorchLight;
+
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Torch")
+	float TorchLightRadius = 900.0f;
+
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Torch")
+	float TorchLightIntensity = 1000.0f;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Torch")
+	bool bTorchOn = false;
+
+	UFUNCTION(BlueprintPure, Category = "Torch")
+	bool IsTorchOn() const
+	{
+		return bTorchOn;
+	}
+
+	float GetTorchLightRadius() const
+	{
+		return TorchLightRadius;
+	}
 
 	UPROPERTY(BlueprintReadOnly, Category = "Movement|Sprint")
 	bool bIsSprinting = false;
@@ -66,4 +100,6 @@ public:
 private:
 	bool bWantsToSprint = false;
 	void StopSprinting();
+	UPROPERTY(Transient)
+	TObjectPtr<UMaterialInstanceDynamic> TorchFlameMID = nullptr;
 };
